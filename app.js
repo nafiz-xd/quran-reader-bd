@@ -60,7 +60,7 @@ function surahCard(s){
   btn.innerHTML = `<span class="num">${bn(s.n)}</span>
     <span class="names"><span class="bn">${s.bn}</span><br>
     <span class="en">${s.en} &middot; ${s.mean}</span><br>
-    <span class="meta-line"><span class="chip ${s.rev === 'Meccan' ? 'makki' : 'madani'}">${s.rev === 'Meccan' ? 'মাক্কী' : 'মাদানী'}</span> &nbsp;${bn(s.ayahs)} আয়াত</span></span>
+    <span class="meta-line"><span class="chip ${s.rev === 'Meccan' ? 'makki' : 'madani'}">${s.rev === 'Meccan' ? 'মাক্কী' : 'মাদানী'}</span> &nbsp;<span class="cnt">${bn(s.ayahs)} আয়াত</span></span></span>
     <span class="ar" lang="ar" dir="rtl">${s.ar.replace(/^سُورَةُ /, '')}</span>
     ${read ? '<span class="read-dot" title="পড়া হয়েছে"></span>' : ''}`;
   btn.onclick = () => openSurah(s.n);

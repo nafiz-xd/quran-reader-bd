@@ -68,6 +68,7 @@ a{color:var(--green)}
 .surah-card .en{font-size:13px;color:var(--muted)}
 .surah-card .ar{font-family:"Amiri",serif;font-size:21px;color:var(--green);white-space:nowrap}
 .surah-card .meta-line{font-size:12px;color:var(--muted);margin-top:2px}
+.surah-card .meta-line .cnt{white-space:nowrap}
 .chip{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600}
 .chip.makki{background:var(--gold-soft);color:#8a6d10}
 .chip.madani{background:var(--surface2);color:var(--green-deep)}
