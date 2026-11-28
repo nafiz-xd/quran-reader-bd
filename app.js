@@ -16,6 +16,13 @@ let bookmarks = store.get(LS.bm, []);          // [{s: surah, a: ayah}]
 let progress = store.get(LS.prog, {});         // {surahNo: furthestAyah}
 let currentSurah = null, currentAyahs = [], currentTotal = 0, targetAyah = null;
 let arSize = 30, showBn = true;
+let ayahObserver = null;
+
+/* Inline SVG icons (lucide-style, 18px, 1.5 stroke) */
+const ICONS = {
+  star: filled => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+};
 
 function surahByNo(n){ return SURAHS.find(s => s.n === n); }
 function isBookmarked(s, a){ return bookmarks.some(b => b.s === s && b.a === a); }
@@ -24,7 +31,7 @@ function toggleBookmark(s, a){
   if (i >= 0) bookmarks.splice(i, 1); else bookmarks.push({s, a, t: Date.now()});
   store.set(LS.bm, bookmarks); renderBmCount(); renderBookmarkList();
   document.querySelectorAll(`.bm-btn[data-s="${s}"][data-a="${a}"]`).forEach(b => {
-    b.classList.toggle('saved', isBookmarked(s, a)); b.textContent = isBookmarked(s, a) ? '★' : '☆';
+    b.classList.toggle('saved', isBookmarked(s, a)); b.innerHTML = ICONS.star(isBookmarked(s, a));
   });
 }
 function markRead(s, a){
@@ -69,7 +76,7 @@ function renderSurahList(filter = ''){
   $('noResult').classList.toggle('hidden', matches.length > 0);
   $('listHint').textContent = q
     ? bn(matches.length) + 'টি সূরা পাওয়া গেছে — "' + filter.trim() + '"'
-    : 'সব সূরা দেখানো হচ্ছে — যেকোনো সূরায় ক্লিক করে পড়া শুরু করুন।';
+    : 'সব সূরা দেখানো হচ্ছে — নাম, নম্বর বা ইংরেজি নামে খুঁজুন, যেমন ইয়াসিন, ৩৬';
 }
 
 /* ---------- Juz ---------- */
@@ -79,7 +86,7 @@ function renderJuz(){
     const sur = surahByNo(s);
     const b = document.createElement('button');
     b.className = 'juz-card';
-    b.innerHTML = `<b>পারা ${bn(i + 1)}</b><span>Juz ${i + 1}<br>${sur.bn} ${bn(a)} নং আয়াত থেকে</span>`;
+    b.innerHTML = `<b>পারা ${bn(i + 1)}</b><span>Juz ${bn(i + 1)}<br>${sur.bn} ${bn(a)} নং আয়াত থেকে</span>`;
     b.onclick = () => openSurah(s, a);
     g.appendChild(b);
   });
@@ -93,8 +100,8 @@ function renderBookmarkList(){
     const sur = surahByNo(bm.s); if (!sur) return;
     const item = document.createElement('div');
     item.className = 'bm-item';
-    item.innerHTML = `<div class="t"><b>${sur.bn} — আয়াত ${bn(bm.a)}</b><span>${sur.en} &middot; Surah ${bm.s}, Ayah ${bm.a}</span></div>
-      <button class="bm-del" title="মুছুন" aria-label="Remove bookmark">✕</button>`;
+    item.innerHTML = `<div class="t"><b>${sur.bn} — আয়াত ${bn(bm.a)}</b><span>${sur.en} &middot; Surah ${bn(bm.s)}, Ayah ${bn(bm.a)}</span></div>
+      <button class="bm-del" title="মুছুন" aria-label="Remove bookmark">${ICONS.x}</button>`;
     item.onclick = e => { if (e.target.classList.contains('bm-del')) return; openSurah(bm.s, bm.a); };
     item.querySelector('.bm-del').onclick = () => toggleBookmark(bm.s, bm.a);
     list.appendChild(item);
@@ -150,15 +157,16 @@ function renderAyahs(arAyahs, bnAyahs){
     div.innerHTML = `<div class="ar" lang="ar" dir="rtl">${a.text}</div>
       ${showBn ? `<div class="bn"><span class="t">${bn(a.numberInSurah)}.</span> ${bnText}</div>` : ''}
       <div class="foot"><span class="anum">আয়াত ${bn(a.numberInSurah)} &middot; ${bn(currentSurah)}:${bn(a.numberInSurah)}</span>
-      <button class="bm-btn ${isBookmarked(currentSurah, a.numberInSurah) ? 'saved' : ''}" data-s="${currentSurah}" data-a="${a.numberInSurah}" title="বুকমার্ক">${isBookmarked(currentSurah, a.numberInSurah) ? '★' : '☆'}</button></div>`;
+      <button class="bm-btn ${isBookmarked(currentSurah, a.numberInSurah) ? 'saved' : ''}" data-s="${currentSurah}" data-a="${a.numberInSurah}" title="বুকমার্ক">${ICONS.star(isBookmarked(currentSurah, a.numberInSurah))}</button></div>`;
     div.querySelector('.bm-btn').onclick = e => { e.stopPropagation(); toggleBookmark(currentSurah, a.numberInSurah); };
     list.appendChild(div);
   });
-  // track furthest ayah in view
-  const obs = new IntersectionObserver(entries => {
+  // track furthest ayah in view (disconnect the previous observer first)
+  if (ayahObserver) ayahObserver.disconnect();
+  ayahObserver = new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) markRead(currentSurah, +en.target.dataset.a); });
   }, {threshold: 0.4});
-  list.querySelectorAll('.ayah').forEach(el => obs.observe(el));
+  list.querySelectorAll('.ayah').forEach(el => ayahObserver.observe(el));
 }
 
 /* ---------- Resume ---------- */
@@ -182,8 +190,8 @@ openSurah = function(n, ayah){
 /* ---------- Tabs / search / controls ---------- */
 document.querySelectorAll('.tab').forEach(t => {
   t.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
+    document.querySelectorAll('.tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
+    t.classList.add('active'); t.setAttribute('aria-selected', 'true');
     ['surahs','juz','bookmarks'].forEach(k => $('tab-' + k).classList.toggle('hidden', k !== t.dataset.tab));
     if (t.dataset.tab === 'bookmarks') renderBookmarkList();
   };
