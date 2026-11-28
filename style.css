@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Hind Siliguri","Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+body{margin:0;font-family:"Baloo Da 2","Hind Siliguri","Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 .geo-bg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z' fill='none' stroke='%230e6b4a' stroke-width='1.4'/%3E%3C/svg%3E");}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
