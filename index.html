@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>কুরআন রিডার — Quran Reader BD</title>
+<meta name="description" content="পবিত্র কুরআন পড়ুন বাংলা অনুবাদসহ — ১১৪ সূরা, ৩০ পারা, বুকমার্ক ও পড়ার অগ্রগতি। Read the Holy Quran with Bengali translation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="geo-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <button class="icon-btn" id="themeBtn" title="Dark / Light" aria-label="Toggle theme">◐</button>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="40" height="40"><path d="M32 4 L44 16 L60 16 L60 32 L52 40 L60 48 L60 60 L44 60 L32 48 L20 60 L4 60 L4 44 L12 36 L4 28 L4 12 L20 12 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="currentColor"/></svg></div>
+      <div>
+        <h1>কুরআন রিডার</h1>
+        <p>Quran Reader BD &middot; বাংলা অনুবাদসহ</p>
+      </div>
+    </div>
+    <div class="bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Resume banner -->
+  <section id="resumeBanner" class="resume hidden">
+    <div>
+      <strong>আপনি যেখানে থেমেছিলেন</strong>
+      <span id="resumeText"></span>
+    </div>
+    <button id="resumeBtn" class="btn gold">পড়া চালিয়ে যান &rarr;</button>
+  </section>
+
+  <!-- Home view -->
+  <section id="homeView">
+    <div class="stats">
+      <div class="stat"><b>১১৪</b><span>সূরা / Surahs</span></div>
+      <div class="stat"><b>৬,২৩৬</b><span>আয়াত / Ayahs</span></div>
+      <div class="stat"><b>৩০</b><span>পারা / Juz</span></div>
+      <div class="stat"><b id="overallPct">০%</b><span>পড়া হয়েছে / Read</span></div>
+    </div>
+    <div class="progress-line"><div id="overallBar"></div></div>
+
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="সূরা খুঁজুন — নাম, নম্বর বা ইংরেজি নাম লিখুন… (যেমন: ইয়াসিন / 36 / Yasin)" autocomplete="off">
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="surahs" role="tab">সূরাসমূহ</button>
+      <button class="tab" data-tab="juz" role="tab">পারা (জুজ)</button>
+      <button class="tab" data-tab="bookmarks" role="tab">বুকমার্ক <span id="bmCount" class="count-pill">0</span></button>
+    </nav>
+
+    <div id="tab-surahs" class="tab-panel">
+      <p class="hint" id="listHint">সব সূরা দেখানো হচ্ছে — যেকোনো সূরায় ক্লিক করে পড়া শুরু করুন।</p>
+      <div id="surahList" class="surah-grid"></div>
+      <p id="noResult" class="empty hidden">কোনো সূরা পাওয়া যায়নি — অন্য নাম বা নম্বর দিয়ে চেষ্টা করুন।</p>
+    </div>
+
+    <div id="tab-juz" class="tab-panel hidden">
+      <p class="hint">যেকোনো পারায় ক্লিক করলে সেই পারার শুরু থেকে পড়া শুরু হবে।</p>
+      <div id="juzGrid" class="juz-grid"></div>
+    </div>
+
+    <div id="tab-bookmarks" class="tab-panel hidden">
+      <div id="bookmarkList"></div>
+      <p id="noBookmarks" class="empty">এখনো কোনো বুকমার্ক নেই। পড়ার সময় যেকোনো আয়াতের পাশের <b>☆</b> চিহ্নে ক্লিক করে সংরক্ষণ করুন।</p>
+    </div>
+  </section>
+
+  <!-- Reader view -->
+  <section id="readerView" class="hidden">
+    <div class="reader-top">
+      <button id="backBtn" class="btn ghost">&larr; সূরার তালিকা</button>
+      <div class="reader-controls">
+        <button id="fontMinus" class="btn small" title="আরবি ছোট করুন">A−</button>
+        <button id="fontPlus" class="btn small" title="আরবি বড় করুন">A+</button>
+        <button id="toggleBn" class="btn small" title="বাংলা অনুবাদ দেখান/লুকান">বাংলা</button>
+      </div>
+    </div>
+
+    <div class="reader-head">
+      <div class="reader-num" id="rNum">1</div>
+      <h2 id="rBnName">আল-ফাতিহা</h2>
+      <p id="rArName" lang="ar" dir="rtl">سُورَةُ ٱلْفَاتِحَةِ</p>
+      <p id="rMeta" class="meta"></p>
+      <div class="progress-line thin"><div id="surahBar"></div></div>
+      <p id="surahPct" class="pct"></p>
+    </div>
+
+    <div id="readerStatus" class="status">লোড হচ্ছে…</div>
+    <div id="ayahList" class="ayah-list"></div>
+
+    <div class="reader-nav">
+      <button id="prevSurah" class="btn ghost">&larr; আগের সূরা</button>
+      <button id="nextSurah" class="btn gold">পরের সূরা &rarr;</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>আরবি পাঠ ও বাংলা অনুবাদ: <a href="https://alquran.cloud/api" target="_blank" rel="noopener">AlQuran Cloud API</a> (Quran Uthmani &middot; Bengali — Muhiuddin Khan)। ইন্টারনেট ছাড়া আয়াতের পাঠ লোড হবে না, তবে সূরার তালিকা সবসময় দেখা যাবে।</p>
+    <p class="dim">Built by Nafiz &middot; Quran Reader BD &middot; GitHub Pages</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
