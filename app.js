@@ -122,6 +122,7 @@ async function openSurah(n, ayah = null){
     const res = await fetch(`${API}/${n}/editions/quran-uthmani,bn.bengali`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
+    if (currentSurah !== n) return; // stale response - user already opened another surah, ignore it
     const [ar, bnEd] = json.data;
     currentAyahs = ar.ayahs; currentTotal = ar.ayahs.length;
     $('readerStatus').classList.add('hidden');
@@ -133,6 +134,7 @@ async function openSurah(n, ayah = null){
       markRead(n, targetAyah);
     }
   } catch (err) {
+    if (currentSurah !== n) return; // stale request - don't show an error for a surah the user already left
     currentTotal = s.ayahs;
     $('readerStatus').className = 'status error';
     $('readerStatus').innerHTML = `<b>আয়াত লোড করা যায়নি।</b><br>ইন্টারনেট সংযোগ বা AlQuran Cloud সার্ভারে সমস্যা হতে পারে। সূরার তালিকা ও বুকমার্ক অফলাইনেও কাজ করবে।<br><button class="btn gold" onclick="openSurah(${n}${ayah ? ', ' + ayah : ''})">আবার চেষ্টা করুন</button>`;
