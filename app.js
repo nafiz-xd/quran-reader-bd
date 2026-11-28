@@ -36,6 +36,9 @@ function toggleBookmark(s, a){
 }
 function markRead(s, a){
   if (!progress[s] || a > progress[s]) { progress[s] = a; store.set(LS.prog, progress); updateOverall(); updateSurahBar(); }
+  // keep the resume ("where you stopped") in step with the furthest ayah actually read
+  const last = store.get(LS.last, null);
+  if (!last || last.s !== s || a > last.a) { store.set(LS.last, {s, a, t: Date.now()}); renderResume(); }
 }
 function updateOverall(){
   const read = SURAHS.reduce((t, s) => t + Math.min(progress[s.n] || 0, s.ayahs), 0);
@@ -179,10 +182,12 @@ function renderResume(){
   banner.classList.remove('hidden');
   $('resumeBtn').onclick = () => openSurah(last.s, last.a);
 }
-// save last-read whenever a surah is opened / scrolled
+// save last-read whenever a surah is opened / read — never rewind a good resume to ayah 1
 const _open = openSurah;
 openSurah = function(n, ayah){
-  store.set(LS.last, {s: n, a: ayah || 1, t: Date.now()});
+  const last = store.get(LS.last, null);
+  if (ayah) store.set(LS.last, {s: n, a: ayah, t: Date.now()});
+  else if (!last || last.s !== n) store.set(LS.last, {s: n, a: 1, t: Date.now()});
   renderResume();
   return _open(n, ayah);
 };
@@ -203,7 +208,7 @@ $('searchInput').addEventListener('input', e => {
 $('backBtn').onclick = () => {
   $('readerView').classList.add('hidden');
   $('homeView').classList.remove('hidden');
-  renderSurahList($('searchInput').value); updateOverall();
+  renderSurahList($('searchInput').value); updateOverall(); renderResume();
 };
 $('prevSurah').onclick = () => currentSurah > 1 && openSurah(currentSurah - 1);
 $('nextSurah').onclick = () => currentSurah < 114 && openSurah(currentSurah + 1);

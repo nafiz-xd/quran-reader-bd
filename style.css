@@ -35,7 +35,7 @@ a{color:var(--green)}
 [data-theme="dark"] .icon-btn .ic-moon{display:none}
 /* resume */
 .resume{margin:24px 0 0;background:var(--surface);border:1px solid var(--gold);border-radius:var(--radius);padding:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.resume strong{display:block;color:var(--green);font-size:16px}
+.resume strong{display:flex;align-items:center;gap:8px;color:var(--green);font-size:16px}
 .resume span{font-size:14px;color:var(--muted)}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 12px}
@@ -53,6 +53,7 @@ a{color:var(--green)}
 .tab{flex:1;height:44px;padding:0 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),box-shadow 150ms var(--ease),opacity 150ms var(--ease)}
 .tab:hover{background:var(--surface2)}
 .tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tab{gap:6px}.tab svg{flex:none}
 [data-theme="dark"] .tab.active{background:var(--green-deep);border-color:var(--green-deep)}
 .count-text{font-size:12px;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
 .tab.active .count-text{color:rgba(255,255,255,.85)}
