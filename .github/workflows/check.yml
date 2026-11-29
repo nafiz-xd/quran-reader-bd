@@ -1,0 +1,27 @@
+# GitHub Actions practice — today's brief (29 Nov 2026)
+# File location in the repo: .github/workflows/check.yml
+# What it does: on every push, GitHub runs a small check automatically.
+# No deploy, no secrets, no cost — just a green tick in the Actions tab.
+name: Check
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Show files
+        run: ls -la
+
+      - name: Check JavaScript syntax (skips if no app.js)
+        run: |
+          if [ -f app.js ]; then
+            node --check app.js && echo "app.js OK"
+          else
+            echo "No app.js in this repo — syntax check skipped"
+          fi
